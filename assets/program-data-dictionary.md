@@ -45,10 +45,11 @@ in the same session together so each session heading is emitted once.
 | `slides` | No | URL or site-relative path to slides. |
 | `repository` | No | Full repository URL. |
 
-## Google Forms and Sheets
+## Tally forms
 
-Use the form response sheet as intake, then copy approved and edited responses
-into `Speakers` and `Talks` tabs with the columns above. Either download those
-tabs as the two CSV files in this folder, or call `read_program_sheets()` with
-the Google Sheet URL when rendering. The latter requires the `googlesheets4`
-package and Google authorization for a private sheet.
+Use two [Tally](https://tally.so) forms (speakers and talks) as intake, with
+question labels matching the columns above. Either export the submissions as the
+two CSV files in this folder, or call `read_program_tally()` with the form IDs
+when rendering. The latter requires the `tallyr` package and a Tally API key in
+the `TALLY_API_KEY` environment variable. If question labels differ from the
+column names, pass `speakers_names` / `talks_names` to rename them.

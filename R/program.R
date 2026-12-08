@@ -61,23 +61,40 @@ read_program_csv <- function(speakers_file, talks_file) {
   )
 }
 
-#' Read program tables directly from a Google Sheet
+#' Read program tables directly from Tally forms
 #'
-#' The spreadsheet can stay private; `googlesheets4` requests authorization
-#' while rendering.
+#' Imports submissions with `tallyr::tally_submissions()`. Authenticate by
+#' storing a Tally API key in the `TALLY_API_KEY` environment variable. Tally
+#' names each column after the question label, so either label the questions
+#' with the schema names (`name`, `bio`, ...) or supply `speakers_names` and
+#' `talks_names` to rename them.
 #'
-#' @param sheet_url Google Sheet URL or spreadsheet ID.
-#' @param speakers_sheet Name of the speaker data tab.
-#' @param talks_sheet Name of the talk data tab.
+#' @param speakers_form ID of the Tally form collecting speaker information.
+#' @param talks_form ID of the Tally form collecting talk information.
+#' @param speakers_names Optional named character vector mapping schema names
+#'   to question labels, e.g. `c(name = "Your name")`.
+#' @param talks_names Optional named character vector, as `speakers_names`.
+#' @param filter Which submissions to import; passed to
+#'   `tallyr::tally_submissions()`.
 #' @return A named list containing `speakers` and `talks` data frames.
 #' @export
-read_program_sheets <- function(sheet_url, speakers_sheet = "Speakers", talks_sheet = "Talks") {
-  if (!requireNamespace("googlesheets4", quietly = TRUE)) {
-    stop("Install the `googlesheets4` package to read program data from Google Sheets.", call. = FALSE)
+read_program_tally <- function(speakers_form, talks_form, speakers_names = NULL,
+                               talks_names = NULL, filter = "completed") {
+  if (!requireNamespace("tallyr", quietly = TRUE)) {
+    stop("Install the `tallyr` package to read program data from Tally.", call. = FALSE)
+  }
+  read_form <- function(form, names) {
+    data <- as.data.frame(tallyr::tally_submissions(form, filter = filter), check.names = FALSE)
+    if (length(names)) {
+      unknown <- setdiff(names, colnames(data))
+      if (length(unknown)) stop(sprintf("Form %s has no question(s): %s", form, paste(unknown, collapse = ", ")), call. = FALSE)
+      colnames(data)[match(names, colnames(data))] <- names(names)
+    }
+    data
   }
   list(
-    speakers = googlesheets4::read_sheet(sheet_url, sheet = speakers_sheet),
-    talks = googlesheets4::read_sheet(sheet_url, sheet = talks_sheet)
+    speakers = read_form(speakers_form, speakers_names),
+    talks = read_form(talks_form, talks_names)
   )
 }
 
